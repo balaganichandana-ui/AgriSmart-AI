@@ -1,0 +1,1255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSmart AI | Smart Agriculture Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --green: #21834b;
+            --dark: #123d29;
+            --light: #f3f7f3;
+            --border: #e3ebe3;
+            --muted: #7b897d;
+            --sidebar-width: 245px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
+        }
+
+        body {
+            margin: 0;
+            background: var(--light);
+            color: #263a2c;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, #123d29, #1b5737);
+            color: white;
+            padding: 25px 17px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 5px 0 25px rgba(20,55,32,0.08);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 5px 10px 28px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: rgba(255,255,255,0.13);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+        }
+
+        .nav-label {
+            color: #91b49a;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            padding: 12px 12px 9px;
+        }
+
+        .side-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 13px;
+            margin-bottom: 5px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            color: #c6d8c9;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+        .side-link:hover, .side-link.active {
+            background: rgba(255,255,255,0.14);
+            border-color: rgba(255,255,255,0.09);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .side-link span {
+            font-size: 17px;
+            width: 23px;
+            text-align: center;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 15px 12px 0;
+            border-top: 1px solid rgba(255,255,255,0.13);
+            color: #b5cbbb;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .main-area {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 72px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.025);
+        }
+
+        .topbar-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: #23452f;
+        }
+
+        .topbar-status {
+            background: #eaf5ec;
+            color: #267747;
+            border-radius: 30px;
+            padding: 8px 13px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .content {
+            max-width: 1450px;
+            margin: auto;
+            padding: 30px 32px 40px;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #123d29 0%, #237b48 65%, #3c9b5b 100%);
+            color: white;
+            border-radius: 22px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 25px;
+            box-shadow: 0 12px 30px rgba(30,100,55,0.12);
+        }
+
+        .hero::after {
+            content: "🌾";
+            position: absolute;
+            right: 45px;
+            bottom: -27px;
+            font-size: 125px;
+            opacity: 0.15;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.14);
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(25px, 3vw, 34px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 9px;
+        }
+
+        .hero p {
+            color: #d6e8da;
+            max-width: 570px;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .section-block {
+            margin-top: 28px;
+            scroll-margin-top: 90px;
+        }
+
+        .section-heading {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 19px;
+            color: #21452e;
+            margin-bottom: 5px;
+            letter-spacing: -0.4px;
+        }
+
+        .section-subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 17px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 5px 22px rgba(35,65,40,0.035);
+            height: 100%;
+            transition: box-shadow 0.25s ease;
+        }
+
+        .panel:hover {
+            box-shadow: 0 9px 28px rgba(35,65,40,0.065);
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #425b49;
+            margin-bottom: 7px;
+        }
+
+        .form-control {
+            border: 1px solid #dfe8df;
+            border-radius: 9px;
+            background: #fbfdfb;
+            padding: 11px 12px;
+            min-height: 46px;
+            font-size: 13px;
+        }
+
+        .form-control:focus {
+            border-color: #39965a;
+            box-shadow: 0 0 0 3px rgba(38,119,71,0.09);
+        }
+
+        .btn-green {
+            background: linear-gradient(110deg, #21834b, #31995a);
+            color: white;
+            border: 0;
+            border-radius: 9px;
+            padding: 13px;
+            min-height: 48px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .btn-green:hover {
+            background: #185b34;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .crop-card {
+            border: 1px solid #e3ece2;
+            background: #fbfdfb;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 12px;
+            transition: all 0.25s ease;
+        }
+
+        .crop-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(30,70,40,0.07);
+        }
+
+        .crop-name {
+            font-family: 'Outfit', sans-serif;
+            color: #225d37;
+            font-size: 16px;
+            font-weight: 800;
+            margin: 7px 0 0;
+        }
+
+        .crop-rank {
+            background: #e8f4e9;
+            color: #267747;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 5px 8px;
+            border-radius: 6px;
+        }
+
+        .crop-score {
+            color: #267747;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .progress {
+            height: 7px;
+            background: #e9eee8;
+            border-radius: 20px;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #267747, #78bd82);
+            border-radius: 20px;
+        }
+
+        .crop-info {
+            color: #718073;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .crop-info strong { color: #3c5845; }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 21px;
+            height: 100%;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-family: 'Outfit', sans-serif;
+            color: #267747;
+            font-size: 25px;
+            font-weight: 800;
+            margin: 3px 0;
+        }
+
+        .stat-unit {
+            color: #89958b;
+            font-size: 11px;
+        }
+
+        .chart-container {
+            height: 285px;
+            position: relative;
+            width: 100%;
+            padding: 12px 5px;
+        }
+
+        .parameter-card {
+            background: #f8fbf7;
+            border: 1px solid #e8eee6;
+            border-radius: 15px;
+            padding: 20px;
+            height: 100%;
+        }
+
+        .parameter-card strong {
+            color: #267747;
+            font-size: 13px;
+        }
+
+        .parameter-card p {
+            color: #78867a;
+            font-size: 11px;
+            line-height: 1.6;
+            margin: 7px 0 0;
+        }
+
+        .ph-track {
+            height: 15px;
+            background: linear-gradient(to right, #e76f51, #f4c95d, #65a765, #3d8bd9);
+            border-radius: 20px;
+            position: relative;
+            margin-top: 15px;
+        }
+
+        .ph-marker {
+            position: absolute;
+            top: -5px;
+            width: 5px;
+            height: 25px;
+            background: #173d2a;
+            border-radius: 5px;
+        }
+
+        .fertilizer-card {
+            background: white;
+            border: 1px solid #e3ece2;
+            border-radius: 15px;
+            padding: 21px;
+            height: 100%;
+            transition: all 0.25s ease;
+        }
+
+        .fertilizer-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(30,70,40,0.07);
+        }
+
+        .fertilizer-card h5 {
+            color: #225d37;
+            font-weight: 800;
+            font-size: 16px;
+            margin-bottom: 14px;
+        }
+
+        .fertilizer-detail {
+            color: #718073;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .fertilizer-detail strong {
+            color: #365a40;
+        }
+
+        .fertilizer-tag {
+            display: inline-block;
+            background: #eaf5ec;
+            color: #267747;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .usage-card {
+            background: #f8fbf8;
+            border: 1px solid #e3ece2;
+            border-radius: 15px;
+            padding: 19px;
+            height: 100%;
+            transition: all 0.25s ease;
+        }
+
+        .usage-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(30,70,40,0.06);
+        }
+
+        .usage-card h6 {
+            color: #225d37;
+            font-weight: 800;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .usage-card p {
+            color: #718073;
+            font-size: 12px;
+            line-height: 1.8;
+            margin-bottom: 0;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            margin-top: 35px;
+            padding: 22px 10px;
+            text-align: center;
+            color: #78867a;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .back-top {
+            position: fixed;
+            right: 23px;
+            bottom: 23px;
+            width: 42px;
+            height: 42px;
+            background: #267747;
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            z-index: 800;
+        }
+
+        .back-top:hover { color: white; background: #173d2a; }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                position: sticky;
+                top: 0;
+                width: 100%;
+                height: auto;
+                padding: 10px 12px;
+                display: block;
+            }
+
+            .brand {
+                padding: 2px 7px 10px;
+                font-size: 18px;
+            }
+
+            .brand-icon { width: 34px; height: 34px; }
+            .nav-label, .sidebar-bottom { display: none; }
+
+            .sidebar nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+                padding-bottom: 3px;
+            }
+
+            .side-link {
+                flex: 0 0 auto;
+                margin: 0;
+                padding: 9px 11px;
+                font-size: 11px;
+                white-space: nowrap;
+            }
+
+            .side-link span { font-size: 14px; width: auto; }
+            .main-area { margin-left: 0; }
+
+            .topbar {
+                position: relative;
+                height: 55px;
+                padding: 0 17px;
+            }
+
+            .content { padding: 20px 15px 30px; }
+            .hero { padding: 28px 22px; }
+            .hero::after { right: 5px; font-size: 85px; }
+        }
+
+        @media(max-width: 500px) {
+            .topbar-status { font-size: 9px; padding: 6px 8px; }
+            .topbar-title { font-size: 13px; }
+            .panel { padding: 16px; }
+            .chart-container { height: 240px; }
+            .stat-value { font-size: 21px; }
+            .hero { border-radius: 16px; padding: 24px 19px; }
+            .hero h1 { font-size: 25px; }
+            .section-heading { font-size: 17px; }
+            .fertilizer-card { padding: 16px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-icon">🌱</div>
+        <span>AgriSmart AI</span>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <nav>
+        <a href="#dashboard" class="side-link active"><span>⌂</span> Dashboard</a>
+        <a href="#soil-analysis" class="side-link"><span>🧪</span> Soil Analysis</a>
+        <a href="#crop-recommendations" class="side-link"><span>🌾</span> Crop Recommendations</a>
+        <a href="#nutrient-analysis" class="side-link"><span>📊</span> Nutrient Analysis</a>
+        <a href="#environment-analysis" class="side-link"><span>🌤️</span> Environment</a>
+        <a href="#ph-analysis" class="side-link"><span>⚗️</span> Soil pH</a>
+        <a href="#fertilizer-section" class="side-link"><span>🌿</span> Fertilizer Advice</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <strong>AgriSmart AI</strong><br>
+        Machine Learning Agriculture Platform<br>
+        Educational Project · 2026
+    </div>
+</aside>
+
+<div class="main-area">
+
+    <header class="topbar">
+        <div class="topbar-title">Agriculture Intelligence Dashboard</div>
+        <div class="topbar-status">● SYSTEM ACTIVE</div>
+    </header>
+
+    <main class="content" id="dashboard">
+
+        <section class="hero">
+            <div class="hero-tag">AI POWERED AGRICULTURE</div>
+            <h1>Smart Farming Starts Here 🌾</h1>
+            <p>
+                Transform your soil data into smarter farming decisions.
+                Discover suitable crops and understand your soil
+                conditions using Machine Learning.
+            </p>
+        </section>
+
+        <section class="row g-3">
+
+            <div class="col-xl-7" id="soil-analysis">
+                <div class="panel">
+
+                    <h4 class="section-heading">🌱 Farm Soil Analysis</h4>
+                    <p class="section-subtitle">
+                        Enter your soil nutrient and environmental values.
+                    </p>
+
+                    {% if error %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                    {% endif %}
+
+                    <form action="/predict" method="POST">
+                        <div class="row g-3">
+
+                            {% for key,label,placeholder,step in [
+                                ('N','Nitrogen (N)','e.g. 90','1'),
+                                ('P','Phosphorus (P)','e.g. 42','1'),
+                                ('K','Potassium (K)','e.g. 43','1'),
+                                ('temperature','Temperature (°C)','e.g. 22.5','0.01'),
+                                ('humidity','Humidity (%)','e.g. 80','0.01'),
+                                ('ph','Soil pH','e.g. 6.5','0.01'),
+                                ('rainfall','Rainfall (mm)','e.g. 200','0.01')
+                            ] %}
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ key }}">{{ label }}</label>
+                                <input
+                                    class="form-control"
+                                    id="{{ key }}"
+                                    name="{{ key }}"
+                                    type="number"
+                                    step="{{ step }}"
+                                    required
+                                    placeholder="{{ placeholder }}"
+                                    value="{{ values.get(key, '') }}"
+                                >
+                            </div>
+
+                            {% endfor %}
+                        </div>
+
+                        <button class="btn btn-green w-100 mt-4" type="submit">
+                            🔍 Analyze Soil & Recommend Crops
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-xl-5" id="crop-recommendations">
+                <div class="panel">
+
+                    <h4 class="section-heading">🌾 Crop Recommendations</h4>
+                    <p class="section-subtitle">
+                        Top three crops selected by the ML model.
+                    </p>
+
+                    {% if result %}
+
+                        {% for item in result %}
+                        <div class="crop-card">
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="crop-rank">RANK {{ loop.index }}</span>
+                                    <h5 class="crop-name">{{ item.crop }}</h5>
+                                </div>
+                                <span class="crop-score">{{ item.score }}%</span>
+                            </div>
+
+                            <div class="progress mt-3 mb-3">
+                                <div
+                                    class="progress-bar"
+                                    role="progressbar"
+                                    style="width: {{ item.score }}%;">
+                                </div>
+                            </div>
+
+                            <p class="crop-info mb-2">{{ item.description }}</p>
+                            <hr>
+
+                            <div class="crop-info">
+                                <div><strong>Category:</strong> {{ item.category }}</div>
+                                <div><strong>Climate:</strong> {{ item.climate }}</div>
+                                <div><strong>Soil:</strong> {{ item.soil }}</div>
+                                <div><strong>Water:</strong> {{ item.water }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <p class="crop-info mt-3 mb-0">
+                            Scores are model class probabilities,
+                            not guaranteed crop success or yield.
+                        </p>
+
+                    {% else %}
+                        <div class="empty-state text-center py-5">
+                            <div style="font-size:44px;">🌱</div>
+                            <h5 class="mt-3">No Analysis Yet</h5>
+                            <p class="section-subtitle">
+                                Enter your farm conditions to receive
+                                intelligent crop recommendations.
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        {% if result %}
+
+        <section class="section-block">
+            <h4 class="section-heading">📊 Farm Condition Overview</h4>
+            <p class="section-subtitle">
+                Summary of your submitted environmental values.
+            </p>
+
+            <div class="row g-3">
+
+                <div class="col-xl-3 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#fff1e8;">🌡️</div>
+                        <div class="stat-label">Temperature</div>
+                        <div class="stat-value" id="temperatureValue">--</div>
+                        <div class="stat-unit">Degrees Celsius</div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#e8f2ff;">💧</div>
+                        <div class="stat-label">Humidity</div>
+                        <div class="stat-value" id="humidityValue">--</div>
+                        <div class="stat-unit">Percentage</div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#fff7df;">🌧️</div>
+                        <div class="stat-label">Rainfall</div>
+                        <div class="stat-value" id="rainfallValue">--</div>
+                        <div class="stat-unit">Millimeters</div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:#f1eaff;">🧪</div>
+                        <div class="stat-label">Soil pH</div>
+                        <div class="stat-value" id="phValue">--</div>
+                        <div class="stat-unit">pH scale</div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="section-block" id="nutrient-analysis">
+            <div class="panel">
+                <h4 class="section-heading">📊 Soil Nutrient Analysis</h4>
+                <p class="section-subtitle">
+                    Visual comparison of nitrogen, phosphorus and potassium.
+                </p>
+                <div class="chart-container">
+                    <canvas id="nutrientChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-block" id="environment-analysis">
+            <div class="panel">
+                <h4 class="section-heading">🌤️ Environmental Analysis</h4>
+                <p class="section-subtitle">
+                    Environmental conditions submitted for crop prediction.
+                </p>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <div class="parameter-card">
+                            <strong>🌡️ Temperature</strong>
+                            <h3 class="mt-2 text-success" id="temperatureDetail">--</h3>
+                            <p>Degrees Celsius</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="parameter-card">
+                            <strong>💧 Humidity</strong>
+                            <h3 class="mt-2 text-success" id="humidityDetail">--</h3>
+                            <p>Percentage</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="parameter-card">
+                            <strong>🌧️ Rainfall</strong>
+                            <h3 class="mt-2 text-success" id="rainfallDetail">--</h3>
+                            <p>Millimeters</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section class="section-block" id="ph-analysis">
+            <div class="panel">
+                <h4 class="section-heading">🧪 Soil pH Analysis</h4>
+                <p class="section-subtitle">
+                    Numerical pH indicator on a 0–14 scale.
+                </p>
+
+                <div class="d-flex justify-content-between">
+                    <span class="small">0 – Acidic</span>
+                    <strong id="phDetail">--</strong>
+                    <span class="small">14 – Alkaline</span>
+                </div>
+
+                <div class="ph-track">
+                    <div class="ph-marker" id="phMarker"></div>
+                </div>
+
+                <p class="small text-secondary mt-3 mb-0">
+                    This is a numerical indicator, not a laboratory assessment.
+                </p>
+            </div>
+        </section>
+
+        {% if crop_fertilizer_advice %}
+
+        <section class="section-block" id="fertilizer-section">
+            <div class="panel">
+
+                <h4 class="section-heading">🌿 Crop-Based Fertilizer Recommendation</h4>
+
+                <p class="section-subtitle">
+                    Fertilizer source suggestions based on the crop predicted by the ML model.
+                </p>
+
+                <div class="alert alert-success">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span style="font-size:25px;">🌾</span>
+                        <div>
+                            <small class="text-muted">Top predicted crop</small>
+                            <h5 class="fw-bold mb-0">
+                                {{ crop_fertilizer_advice.crop }}
+                            </h5>
+                        </div>
+                    </div>
+
+                    <p class="small mb-0">
+                        {{ crop_fertilizer_advice.focus }}
+                    </p>
+                </div>
+
+                <h5 class="section-heading mt-4">
+                    🧪 Suggested Fertilizer Sources
+                </h5>
+
+                <p class="section-subtitle">
+                    These fertilizer sources are commonly considered for the predicted crop.
+                </p>
+
+                <div class="row g-3">
+
+                    {% for item in crop_fertilizer_advice.fertilizers %}
+
+                    <div class="col-md-6">
+                        <div class="fertilizer-card">
+
+                            <span class="fertilizer-tag">
+                                FERTILIZER SUGGESTION {{ loop.index }}
+                            </span>
+
+                            <h5>🌿 {{ item.name }}</h5>
+
+                            <div class="fertilizer-detail">
+                                <p>
+                                    <strong>Supplies:</strong>
+                                    {{ item.nutrient }}
+                                </p>
+
+                                <p class="mb-0">
+                                    <strong>Purpose:</strong>
+                                    {{ item.purpose }}
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- HOW TO USE FERTILIZERS SECTION -->
+                <div class="mt-4">
+
+                    <h5 class="section-heading">
+                        📖 How to Use These Fertilizers
+                    </h5>
+
+                    <p class="section-subtitle">
+                        General application guidance for the suggested fertilizer sources.
+                    </p>
+
+                    <div class="row g-3">
+
+                        {% for item in crop_fertilizer_advice.fertilizers %}
+
+                        {% set fertilizer_name = item.name | lower %}
+
+                        <div class="col-md-6">
+
+                            <div class="usage-card">
+
+                                <h6>🌿 {{ item.name }}</h6>
+
+                                {% if 'urea' in fertilizer_name %}
+
+                                    <p>
+                                        Apply to the soil in split applications
+                                        during crop growth, according to crop
+                                        requirements. Avoid placing urea directly
+                                        against seeds or plant stems. Irrigate
+                                        appropriately after application.
+                                    </p>
+
+                                {% elif 'dap' in fertilizer_name %}
+
+                                    <p>
+                                        Usually applied near the root zone during
+                                        sowing or planting. Place and incorporate
+                                        it according to crop recommendations.
+                                        Avoid direct contact with seeds.
+                                    </p>
+
+                                {% elif 'ssp' in fertilizer_name %}
+
+                                    <p>
+                                        Generally applied to the soil before or
+                                        during planting. Mix it into the soil
+                                        according to soil-test recommendations
+                                        and crop requirements.
+                                    </p>
+
+                                {% elif 'mop' in fertilizer_name %}
+
+                                    <p>
+                                        Apply to the soil around the root zone.
+                                        Follow recommended application timing
+                                        and use split applications where
+                                        appropriate for the crop.
+                                    </p>
+
+                                {% elif 'sop' in fertilizer_name %}
+
+                                    <p>
+                                        Apply to the soil near the root zone
+                                        according to crop potassium requirements.
+                                        Follow soil-test recommendations and
+                                        the product label.
+                                    </p>
+
+                                {% elif 'zinc' in fertilizer_name %}
+
+                                    <p>
+                                        Use when zinc deficiency is identified
+                                        or recommended by a soil test. Follow
+                                        the product label for the correct
+                                        application method and quantity.
+                                    </p>
+
+                                {% elif 'rhizobium' in fertilizer_name %}
+
+                                    <p>
+                                        Commonly used as a seed or root treatment
+                                        for suitable legume crops. Follow the
+                                        biofertilizer package instructions.
+                                        Avoid mixing directly with incompatible
+                                        chemical treatments.
+                                    </p>
+
+                                {% elif 'azotobacter' in fertilizer_name %}
+
+                                    <p>
+                                        Can be used as a seed or root treatment
+                                        or through another method specified on
+                                        the product label. Use only as suitable
+                                        for the crop.
+                                    </p>
+
+                                {% elif 'gypsum' in fertilizer_name %}
+
+                                    <p>
+                                        Spread over the soil and incorporate
+                                        according to soil-test recommendations.
+                                        Its use depends on soil conditions and
+                                        the crop's requirements.
+                                    </p>
+
+                                {% elif 'compost' in fertilizer_name or 'farmyard' in fertilizer_name or 'fym' in fertilizer_name or 'vermicompost' in fertilizer_name %}
+
+                                    <p>
+                                        Mix well-decomposed organic manure into
+                                        the soil before planting or around the
+                                        root zone. Use according to soil
+                                        condition and crop requirements.
+                                    </p>
+
+                                {% else %}
+
+                                    <p>
+                                        Follow the fertilizer package
+                                        instructions and local agricultural
+                                        recommendations for the correct
+                                        application method and timing.
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                <!-- FERTILIZER SAFETY PRECAUTIONS -->
+                <div class="panel mt-4" style="background:#f8fbf8;">
+
+                    <h5 class="section-heading">
+                        🛡️ General Fertilizer Safety Precautions
+                    </h5>
+
+                    <div class="row g-3 mt-2">
+
+                        {% for precaution in crop_fertilizer_advice.application_precautions %}
+
+                        <div class="col-md-6">
+                            <div class="parameter-card">
+                                <strong>🛡️ Safety Guideline {{ loop.index }}</strong>
+                                <p>{{ precaution }}</p>
+                            </div>
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-4 mb-0 small">
+                    <strong>Important:</strong>
+                    {{ crop_fertilizer_advice.disclaimer }}
+                    Fertilizer application instructions shown here are
+                    general educational guidance, not a field-specific
+                    fertilizer prescription. Actual quantity and timing
+                    depend on soil-test results, crop stage and product
+                    specifications. Consult a local agricultural expert
+                    before application.
+                </div>
+
+            </div>
+        </section>
+
+        {% endif %}
+        {% endif %}
+
+        <footer>
+            <h6 class="fw-bold text-success">🌱 AgriSmart AI</h6>
+            <p class="mb-1">Machine Learning Based Crop Recommendation System</p>
+            <p class="mb-0">
+                Educational decision-support prototype.
+                Consult local agricultural experts before making farming decisions.
+            </p>
+            <hr>
+            © 2026 AgriSmart AI | Smart Farming Technology
+        </footer>
+
+    </main>
+</div>
+
+<a href="#dashboard" class="back-top" title="Back to top">↑</a>
+
+{% if result %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const soilValues = {{ values | tojson }};
+
+    const nitrogen = Number(soilValues.N);
+    const phosphorus = Number(soilValues.P);
+    const potassium = Number(soilValues.K);
+
+    const temperature = Number(soilValues.temperature);
+    const humidity = Number(soilValues.humidity);
+    const rainfall = Number(soilValues.rainfall);
+    const ph = Number(soilValues.ph);
+
+    function showValue(id, value) {
+        const element = document.getElementById(id);
+
+        if (element && Number.isFinite(value)) {
+            element.textContent = value.toFixed(2);
+        }
+    }
+
+    showValue("temperatureValue", temperature);
+    showValue("humidityValue", humidity);
+    showValue("rainfallValue", rainfall);
+    showValue("phValue", ph);
+
+    showValue("temperatureDetail", temperature);
+    showValue("humidityDetail", humidity);
+    showValue("rainfallDetail", rainfall);
+    showValue("phDetail", ph);
+
+    const chartCanvas = document.getElementById("nutrientChart");
+
+    if (chartCanvas && typeof Chart !== "undefined") {
+
+        new Chart(chartCanvas, {
+            type: "bar",
+
+            data: {
+                labels: [
+                    "Nitrogen (N)",
+                    "Phosphorus (P)",
+                    "Potassium (K)"
+                ],
+
+                datasets: [{
+                    label: "Soil Nutrient Values",
+                    data: [nitrogen, phosphorus, potassium],
+
+                    backgroundColor: [
+                        "#267747",
+                        "#e0a13a",
+                        "#4b91c5"
+                    ],
+
+                    borderRadius: 8,
+                    barThickness: 48
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: "top"
+                    },
+
+                    tooltip: {
+                        backgroundColor: "#173d2a",
+                        padding: 12,
+                        cornerRadius: 8
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Nutrient Value"
+                        },
+                        grid: {
+                            color: "#edf1ed"
+                        }
+                    },
+
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Soil Nutrients"
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        console.log("NPK chart created successfully.");
+
+    } else {
+        console.error("Chart.js or chart canvas is missing.");
+    }
+
+    const phMarker = document.getElementById("phMarker");
+
+    if (phMarker && Number.isFinite(ph)) {
+        const position = Math.max(0, Math.min(100, (ph / 14) * 100));
+        phMarker.style.left = `calc(${position}% - 2px)`;
+    }
+
+    console.log("AgriSmart AI dashboard loaded successfully.");
+
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const sideLinks = document.querySelectorAll(".side-link");
+
+    sideLinks.forEach(function(link) {
+        link.addEventListener("click", function() {
+
+            sideLinks.forEach(function(item) {
+                item.classList.remove("active");
+            });
+
+            this.classList.add("active");
+        });
+    });
+
+});
+</script>
+{% endif %}
+
+</body>
+</html>
